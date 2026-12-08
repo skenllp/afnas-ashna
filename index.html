@@ -243,9 +243,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="band" style="background-image:url(assets/band-1.jpg)"></div>
 
 <section class="sec pad rv" id="rsvpSec">
-  <div class="gcap">RSVP</div><h2>Kindly Respond</h2>
+  <div class="gcap">Join Us</div><h2>Kindly Respond</h2>
   <div class="rs">
-    <p>Please let us know if you will be able to join us, in shaa Allah.</p>
+    <p>Please let us know if you will be able to join us,<br>in shaa Allah.</p>
     <form class="form" id="rsvpForm">
       <label>Your name<input name="name" type="text" required placeholder="Full name" autocomplete="name"></label>
       <div>
@@ -266,7 +266,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </label>
       <label>Phone number<input name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel"></label>
       <label>Wishes &amp; duas<textarea name="note" placeholder="Leave a warm wish or dua for the couple..."></textarea></label>
-      <button class="pill" type="submit" id="rsvpBtn">Send RSVP</button>
+      <button class="pill" type="submit" id="rsvpBtn">Submit</button>
       <div class="toast" id="rsvpToast" role="status" aria-live="polite"></div>
     </form>
   </div>
@@ -483,7 +483,7 @@ if(rsvpForm){
       toast.className='toast error';
       toast.textContent='Could not send your RSVP right now. Please try again.';
     }finally{
-      btn.disabled=false;btn.textContent='Send RSVP';
+      btn.disabled=false;btn.textContent='Submit';
     }
   });
 }
