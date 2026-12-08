@@ -23,5 +23,9 @@ window.INVITE = {
   groomHome: "Vadakkeveettil, Edavanakad",
 
   /* Shown after "With duas" in the footer */
-  duasFrom: "Afrin"
+  duasFrom: "Afrin",
+
+  /* Optional RSVP destination: set a Google Apps Script Web App URL or a WhatsApp number (with country code, e.g. "919876543210") */
+  rsvpScriptUrl: "https://script.google.com/macros/s/AKfycbxOW1Dgg-Z8445CZFec0Sze8eXIAxJ_aQKuPibw48eTaiJXrzl-EOzKgwGvLV_BT5bG/exec",
+  rsvpWhatsapp: ""
 };

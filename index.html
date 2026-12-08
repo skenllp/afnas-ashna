@@ -45,7 +45,7 @@ h2{font:500 30px/1.15 var(--body);margin:8px 0 0;text-wrap:balance}
 .dia b{width:6px;height:6px;border:1px solid var(--gold);transform:rotate(45deg)}
 .pill{display:inline-block;font:600 12px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:#fff;background:var(--gold-text);border:0;border-radius:999px;padding:16px 26px;cursor:pointer;text-decoration:none}
 .link{font:600 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-text);text-decoration:none}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#cover:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,#cover:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}
 
 /* cover */
 #cover{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;background:#e9e3d8;cursor:pointer;transition:opacity .9s ease,visibility 0s .9s}
@@ -242,6 +242,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
 
 <div class="band" style="background-image:url(assets/band-1.jpg)"></div>
 
+<section class="sec pad rv" id="rsvpSec">
+  <div class="gcap">RSVP</div><h2>Kindly Respond</h2>
+  <div class="rs">
+    <p>Please let us know if you will be able to join us, in shaa Allah.</p>
+    <form class="form" id="rsvpForm">
+      <label>Your name<input name="name" type="text" required placeholder="Full name" autocomplete="name"></label>
+      <div>
+        <div class="cap" style="text-align:left;margin-bottom:7px;line-height:1">Will you attend?</div>
+        <div class="seg" role="group" aria-label="Will you attend?">
+          <button type="button" data-att="Joyfully yes" aria-pressed="true">Joyfully yes</button>
+          <button type="button" data-att="Sadly no" aria-pressed="false">Sadly no</button>
+        </div>
+      </div>
+      <label id="guestsWrap">Number of guests
+        <select name="guests">
+          <option value="1">1 Guest</option>
+          <option value="2">2 Guests</option>
+          <option value="3">3 Guests</option>
+          <option value="4">4 Guests</option>
+          <option value="5+">5+ Guests</option>
+        </select>
+      </label>
+      <label>Phone number<input name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel"></label>
+      <label>Wishes &amp; duas<textarea name="note" placeholder="Leave a warm wish or dua for the couple..."></textarea></label>
+      <button class="pill" type="submit" id="rsvpBtn">Send RSVP</button>
+      <div class="toast" id="rsvpToast" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+  <div class="wishes" id="wishesList" hidden></div>
+</section>
+
 <footer class="end pad">
   <div class="mono" aria-hidden="true"><span data-t="brideI"></span><span data-t="groomI"></span></div>
   <div class="names"><span data-t="groomFull"></span><em>and</em><span data-t="brideFull"></span></div>
@@ -372,6 +403,93 @@ document.addEventListener('visibilitychange',()=>{
 function reveal(){if(!('IntersectionObserver' in window))return;
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target);}}),{threshold:.12});
   document.querySelectorAll('.rv').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('pre');io.observe(el);}});}
+
+/* rsvp */
+const rsvpForm=$('#rsvpForm');
+if(rsvpForm){
+  const attBtns=rsvpForm.querySelectorAll('[data-att]'),guestsWrap=$('#guestsWrap'),toast=$('#rsvpToast'),btn=$('#rsvpBtn'),wishesList=$('#wishesList');
+  let attending='Joyfully yes';
+  const setAtt=val=>{
+    attending=val;
+    attBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.att===val)));
+    guestsWrap.hidden=(val==='Sadly no');
+  };
+  attBtns.forEach(b=>b.addEventListener('click',()=>setAtt(b.dataset.att)));
+
+  const addWish=(name,note)=>{
+    if(!note)return;
+    const card=document.createElement('div');card.className='wish';
+    const p=document.createElement('p');p.textContent='“'+note+'”';
+    const sm=document.createElement('small');sm.textContent=name;
+    card.append(p,sm);
+    wishesList.prepend(card);
+    wishesList.hidden=false;
+  };
+
+  try{
+    const saved=JSON.parse(localStorage.getItem('afnas_ashna_wishes')||'[]');
+    saved.forEach(w=>addWish(w.name,w.note));
+  }catch{}
+
+  rsvpForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=rsvpForm.elements.name.value.trim();
+    if(!name)return;
+    const guests=attending==='Sadly no'?'0':rsvpForm.elements.guests.value;
+    const phone=rsvpForm.elements.phone.value.trim();
+    const note=rsvpForm.elements.note.value.trim();
+    toast.textContent='';toast.className='toast';
+    btn.disabled=true;btn.textContent='Sending...';
+    try{
+      if(C.rsvpScriptUrl){
+        const body=new URLSearchParams({
+          timestamp:new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),
+          name,attending,guests,phone,note
+        });
+        const res=await fetch(C.rsvpScriptUrl,{method:'POST',body});
+        if(!res.ok)throw new Error('HTTP '+res.status);
+        const json=await res.json().catch(()=>null);
+        if(json&&json.result==='error')throw new Error(json.message||json.error||'Error');
+      }else if(C.rsvpWhatsapp){
+        const num=String(C.rsvpWhatsapp).replace(/\D/g,'');
+        const lines=[
+          'RSVP · '+who+' '+C.eventName,
+          'Name: '+name,
+          'Attending: '+attending,
+          attending==='Sadly no'?null:'Guests: '+guests,
+          phone?'Phone: '+phone:null,
+          note?'Wishes: '+note:null
+        ].filter(Boolean).join('\n');
+        window.open('https://wa.me/'+num+'?text='+encodeURIComponent(lines),'_blank','noopener');
+      }else{
+        try{
+          const list=JSON.parse(localStorage.getItem('afnas_ashna_rsvps')||'[]');
+          list.push({name,attending,guests,phone,note,at:new Date().toISOString()});
+          localStorage.setItem('afnas_ashna_rsvps',JSON.stringify(list));
+        }catch{}
+      }
+      if(note){
+        addWish(name,note);
+        try{
+          const ws=JSON.parse(localStorage.getItem('afnas_ashna_wishes')||'[]');
+          ws.push({name,note});
+          localStorage.setItem('afnas_ashna_wishes',JSON.stringify(ws.slice(-10)));
+        }catch{}
+      }
+      toast.className='toast success';
+      toast.textContent=attending==='Joyfully yes'
+        ?'JazakAllahu Khayran, '+name+'! We look forward to celebrating with you.'
+        :'JazakAllahu Khayran, '+name+'! Thank you for letting us know.';
+      rsvpForm.reset();
+      setAtt('Joyfully yes');
+    }catch{
+      toast.className='toast error';
+      toast.textContent='Could not send your RSVP right now. Please try again.';
+    }finally{
+      btn.disabled=false;btn.textContent='Send RSVP';
+    }
+  });
+}
 
 })();
 </script>
