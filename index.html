@@ -32,7 +32,7 @@
   --body:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--script:"Pinyon Script",cursive;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;scroll-behavior:smooth}
 body{margin:0;background:#e9e3d8;color:var(--ink);font:400 18px/1.55 var(--body);-webkit-font-smoothing:antialiased}
 .wrap{max-width:480px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden;min-height:100%}
 .pad{padding-left:max(26px,env(safe-area-inset-left,0px));padding-right:max(26px,env(safe-area-inset-right,0px))}
@@ -84,7 +84,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
 .hdate{font:500 19px/1.25 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-text);margin-top:6px}
 .hline{font:400 19px/1.4 var(--script);color:var(--soft);margin-top:14px;text-wrap:balance}
 .sprig{width:34px;height:52px;margin:20px auto 0;display:block;color:var(--gold)}
-.sdown{margin-top:24px}
+.sdown{display:inline-flex;align-items:center;gap:8px;align-self:center;margin-top:26px;padding:11px 22px;border-radius:999px;background:var(--gold-text);color:#fff;text-decoration:none;box-shadow:0 6px 18px rgba(134,102,44,.28);letter-spacing:.22em}
+.sdown svg{width:14px;height:14px;animation:sdownBob 1.8s ease-in-out infinite}
+@keyframes sdownBob{50%{transform:translateY(3px)}}
 
 /* countdown + date */
 .count{display:flex;justify-content:center;gap:34px;margin-top:16px}
@@ -189,8 +191,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
   <div class="dia in"><i></i><b></b><i></i></div>
   <div class="cap in" data-t="venueShort"></div>
   <div class="hline in">in shaa Allah, we would love to have you with us</div>
-  <svg class="sprig in" viewBox="0 0 34 52" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 51V17a16 16 0 0 1 32 0v34z"/><path d="M17 44V13M17 36c-3-1-6-3-7-6 3 0 6 2 7 4m0-2c3-1 6-3 7-6-3 0-6 2-7 4m0-6c-3-1-5-3-6-6 3 0 5 2 6 4m0-2c3-1 5-3 6-6-3 0-5 2-6 4"/></svg>
-  <div class="cap sdown in">Scroll down</div>
+  <!-- <svg class="sprig in" viewBox="0 0 34 52" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 51V17a16 16 0 0 1 32 0v34z"/><path d="M17 44V13M17 36c-3-1-6-3-7-6 3 0 6 2 7 4m0-2c3-1 6-3 7-6-3 0-6 2-7 4m0-6c-3-1-5-3-6-6 3 0 5 2 6 4m0-2c3-1 5-3 6-6-3 0-5 2-6 4"/></svg> -->
+  <a class="cap sdown in" href="#countSec">Scroll down <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
 </section>
 
 <section class="sec pad rv" id="countSec">
@@ -211,7 +213,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
   <div class="gcap">Welcome</div>
   <div class="welcome">“And He placed between you affection and mercy.”</div>
   <div class="vref">Quran 30 : 21</div>
-  <div class="portrait mg" aria-hidden="true"><div class="mono"><span data-t="brideI"></span><span data-t="groomI"></span></div></div>
+  <div class="portrait"><img src="assets/image.png" alt="Afnas and Ashna" loading="lazy"></div>
   <p class="welcome" style="font-size:20px;margin-top:24px">Today we celebrate the answer to our deepest duas. We request the honour of your presence, in shaa Allah.</p>
 </section> 
 <div class="band" style="background-image:url(assets/band-2.jpg)"></div>
@@ -244,10 +246,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,#c
   <div class="mono" aria-hidden="true"><span data-t="brideI"></span><span data-t="groomI"></span></div>
   <div class="names"><span data-t="groomFull"></span><em>and</em><span data-t="brideFull"></span></div>
   <div class="cap" style="margin-top:10px" data-t="dateLong"></div>
-  <div id="sharingWrap">
-    <div class="dia" style="margin:20px auto 14px"><i></i><b></b><i></i></div>
-    <div class="gcap">Sharing happiness - <span data-t="duasFrom"></span></div>
-  </div>
+  <div class="dia" style="margin:20px auto 14px"><i></i><b></b><i></i></div>
+  <div class="gcap">Join us &amp; blessings</div>
 </footer>
 </main>
 </div>
@@ -265,7 +265,6 @@ const dateTitle=T?fmt({day:'numeric',month:'long',year:'numeric'}):'[Date]';
 const weekday=T?fmt({weekday:'long'}):'[Day]';
 const data={...C,brideI:C.monogram[0],groomI:C.monogram[1],weekday,dateLong:dateTitle,dateTitle,dayLine:weekday+' · '+dateTitle};
 document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=data[el.dataset.t];});
-if(!C.duasFrom)$('#sharingWrap').hidden=true;
 
 const who=C.bride+' & '+C.groom;
 
