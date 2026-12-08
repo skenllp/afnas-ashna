@@ -429,7 +429,7 @@ if(rsvpForm){
   try{
     const saved=JSON.parse(localStorage.getItem('afnas_ashna_wishes')||'[]');
     saved.forEach(w=>addWish(w.name,w.note));
-  }catch{}
+  }catch(_){}
 
   rsvpForm.addEventListener('submit',async e=>{
     e.preventDefault();
@@ -446,10 +446,7 @@ if(rsvpForm){
           timestamp:new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),
           name,attending,guests,phone,note
         });
-        const res=await fetch(C.rsvpScriptUrl,{method:'POST',body});
-        if(!res.ok)throw new Error('HTTP '+res.status);
-        const json=await res.json().catch(()=>null);
-        if(json&&json.result==='error')throw new Error(json.message||json.error||'Error');
+        await fetch(C.rsvpScriptUrl,{method:'POST',mode:'no-cors',body});
       }else if(C.rsvpWhatsapp){
         const num=String(C.rsvpWhatsapp).replace(/\D/g,'');
         const lines=[
@@ -466,7 +463,7 @@ if(rsvpForm){
           const list=JSON.parse(localStorage.getItem('afnas_ashna_rsvps')||'[]');
           list.push({name,attending,guests,phone,note,at:new Date().toISOString()});
           localStorage.setItem('afnas_ashna_rsvps',JSON.stringify(list));
-        }catch{}
+        }catch(_){}
       }
       if(note){
         addWish(name,note);
@@ -474,7 +471,7 @@ if(rsvpForm){
           const ws=JSON.parse(localStorage.getItem('afnas_ashna_wishes')||'[]');
           ws.push({name,note});
           localStorage.setItem('afnas_ashna_wishes',JSON.stringify(ws.slice(-10)));
-        }catch{}
+        }catch(_){}
       }
       toast.className='toast success';
       toast.textContent=attending==='Joyfully yes'
@@ -482,7 +479,7 @@ if(rsvpForm){
         :'JazakAllahu Khayran, '+name+'! Thank you for letting us know.';
       rsvpForm.reset();
       setAtt('Joyfully yes');
-    }catch{
+    }catch(_){
       toast.className='toast error';
       toast.textContent='Could not send your RSVP right now. Please try again.';
     }finally{
